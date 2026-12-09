@@ -1,0 +1,30 @@
+{% extends 'students/base.html' %}
+{% block title %}Teacher directory{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div><h1 class="page-title">Teachers</h1><p class="page-subtitle">Search and manage teacher records.</p></div>
+    <a href="{% url 'teacher_create' %}" class="btn btn-primary"><span class="me-2" aria-hidden="true">+</span>Add teacher</a>
+</header>
+<div class="row g-3 mb-3">
+    <div class="col-sm-6"><div class="stat-card"><div><div class="stat-label">Total teachers</div><div class="stat-value">{{ total_teachers }}</div></div><div class="stat-icon" aria-hidden="true">TC</div></div></div>
+    <div class="col-sm-6"><div class="stat-card"><div><div class="stat-label">Departments</div><div class="stat-value">{{ department_count }}</div></div><div class="stat-icon" aria-hidden="true">D</div></div></div>
+</div>
+<form method="get" class="panel filter-panel" role="search">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-9"><label for="teacher-search" class="visually-hidden">Search teachers</label><input id="teacher-search" class="form-control" type="search" name="search" value="{{ search_query }}" placeholder="Search name, ID, email, or department"></div>
+        <div class="col-6 col-md-1 d-grid"><button class="btn btn-primary" type="submit">Search</button></div>
+        <div class="col-6 col-md-2 d-grid"><a class="btn btn-light" href="{% url 'teacher_list' %}">Clear</a></div>
+    </div>
+</form>
+<section class="panel table-panel" aria-label="Teacher records">
+    <div class="table-toolbar"><div><div class="table-title">{{ filtered_count }} teacher{{ filtered_count|pluralize }}</div></div></div>
+    <div class="table-responsive"><table class="table">
+        <thead><tr><th scope="col">Teacher</th><th scope="col">ID</th><th scope="col">Department</th><th scope="col" class="text-end">Actions</th></tr></thead>
+        <tbody>{% for teacher in teachers %}
+            <tr><td><div class="student-name">{{ teacher.get_full_name }}</div><div class="student-email">{{ teacher.email }}</div></td><td><span class="student-id">{{ teacher.teacher_id }}</span></td><td><span class="course-tag">{{ teacher.department }}</span></td><td class="text-end text-nowrap"><a class="action-link" href="{% url 'teacher_update' teacher.pk %}">Edit</a><a class="action-link text-danger" href="{% url 'teacher_delete' teacher.pk %}">Delete</a></td></tr>
+        {% empty %}
+            <tr><td colspan="4"><div class="empty-state"><div class="empty-title">No teachers found</div><p class="empty-copy">{% if search_query %}Try another search.{% else %}Add your first teacher to start the directory.{% endif %}</p><a class="btn btn-primary mt-2" href="{% url 'teacher_create' %}">Add teacher</a></div></td></tr>
+        {% endfor %}</tbody>
+    </table></div>
+</section>
+{% endblock %}
